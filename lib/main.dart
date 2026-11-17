@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'screens/main_wrapper.dart';
+import 'services/image_storage.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ImageStorage.init();
   runApp(const KombinApp());
 }
 

@@ -1,0 +1,33 @@
+name: Flutter CI
+
+# Her push ve pull request'te kod analizi ve testler otomatik çalışır.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+
+      # Veritabanı testleri bilgisayardaki SQLite kütüphanesini kullanır.
+      - name: SQLite kur
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Paketleri yükle
+        run: flutter pub get
+
+      - name: Kod analizi
+        run: flutter analyze
+
+      - name: Testler
+        run: flutter test

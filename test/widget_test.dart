@@ -9,7 +9,7 @@ void main() {
 
     // Verify that the welcoming header exists.
     expect(find.textContaining('Merhaba, Tarz Sahibi!'), findsOneWidget);
-    
+
     // Verify that bottom navigation icons exist.
     expect(find.byIcon(Icons.home), findsOneWidget);
     expect(find.byIcon(Icons.checkroom_outlined), findsWidgets);

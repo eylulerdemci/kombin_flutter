@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum ClothingCategory {
-  ust,
-  alt,
-  ayakkabi,
-  disGiyim,
-  aksesuar,
-}
+enum ClothingCategory { ust, alt, ayakkabi, disGiyim, aksesuar }
 
 extension ClothingCategoryExtension on ClothingCategory {
   String get displayName {
@@ -33,10 +27,19 @@ extension ClothingCategoryExtension on ClothingCategory {
       case ClothingCategory.ayakkabi:
         return Icons.directions_walk;
       case ClothingCategory.disGiyim:
-        return Icons.ac_unit; // Warmth/Outdoors
+        return Icons.ac_unit;
       case ClothingCategory.aksesuar:
         return Icons.watch;
     }
+  }
+
+  /// Veritabanındaki metin değerini kategoriye çevirir.
+  /// Bilinmeyen bir değer gelirse uygulama çökmesin diye "Üst Giyim" döner.
+  static ClothingCategory fromName(String name) {
+    return ClothingCategory.values.firstWhere(
+      (c) => c.name == name,
+      orElse: () => ClothingCategory.ust,
+    );
   }
 }
 
@@ -54,4 +57,41 @@ class ClothingItem {
     required this.color,
     this.imagePath,
   });
+
+  ClothingItem copyWith({
+    String? name,
+    ClothingCategory? category,
+    Color? color,
+    String? imagePath,
+    bool clearImage = false,
+  }) {
+    return ClothingItem(
+      id: id,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      color: color ?? this.color,
+      imagePath: clearImage ? null : (imagePath ?? this.imagePath),
+    );
+  }
+
+  bool get hasImage => imagePath != null && imagePath!.isNotEmpty;
+
+  /// Beyaz gibi açık renklerde ikonun görünmesi için koyu bir renk döner.
+  bool get isLightColor => color.computeLuminance() > 0.8;
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'name': name,
+    'category': category.name,
+    'color': color.toARGB32(),
+    'imagePath': imagePath,
+  };
+
+  factory ClothingItem.fromMap(Map<String, Object?> map) => ClothingItem(
+    id: map['id'] as String,
+    name: map['name'] as String,
+    category: ClothingCategoryExtension.fromName(map['category'] as String),
+    color: Color(map['color'] as int),
+    imagePath: map['imagePath'] as String?,
+  );
 }
