@@ -16,6 +16,7 @@ Kıyafet dolabını telefonda tutup bu kıyafetlerden kombin oluşturmaya yaraya
 - **Akıllı kombin önerisi:** "Bana Kombin Öner" butonu, dolaptaki kıyafetlerden renk uyumuna göre kombin oluşturur
 - **Renk uyumu göstergesi:** Kombin oluştururken seçilen parçaların uyumu anlık gösterilir
 - **Arama ve filtre:** Türkçe karakterlere duyarlı arama, kategoriye göre filtreleme
+- **Hazır örnekler:** Gerçek fotoğraflı 19 kıyafet ve 9 hazır kombinle gelir
 - **Günün kombini:** Ana sayfada her gün değişen kombin
 - **Çevrimdışı çalışma:** Tüm veriler cihazdaki SQLite veritabanında
 
@@ -61,7 +62,10 @@ lib/
 │   ├── outfits_screen.dart       Kombin listesi
 │   └── outfit_form_sheet.dart    Kombin oluşturma, düzenleme ve öneri
 ├── widgets/
-│   └── clothing_chip.dart        Ortak kullanılan kıyafet bileşenleri
+│   ├── clothing_image.dart       Kıyafet fotoğrafı (yoksa kategori ikonu)
+│   └── outfit_card.dart          Kombin kartı, kıyafet kutusu, uyum etiketi
+├── theme/
+│   └── app_theme.dart            Renkler ve bileşen stilleri
 └── utils/
     └── text_utils.dart           Türkçe uyumlu arama
 ```
@@ -84,6 +88,32 @@ Testleri çalıştırmak için (veritabanı, renk uyumu, renk tespiti ve arama t
 ```bash
 flutter test
 ```
+
+## Fotoğraf kaynakları
+
+Uygulamadaki örnek kıyafet fotoğrafları [Pexels](https://www.pexels.com)'ten alınmıştır. Pexels lisansı, fotoğrafların ücretsiz ve ticari kullanım dahil serbestçe kullanılmasına izin verir. Fotoğraflar uygulama için kare olarak kırpılmıştır.
+
+| Kıyafet | Kaynak |
+|---|---|
+| Beyaz Basic Tişört | [pexels.com/photo/12039633](https://www.pexels.com/photo/12039633/) |
+| Siyah Basic Tişört | [pexels.com/photo/8532638](https://www.pexels.com/photo/8532638/) |
+| Beyaz Oversize Tişört | [pexels.com/photo/11671964](https://www.pexels.com/photo/11671964/) |
+| Beyaz Keten Gömlek | [pexels.com/photo/28576622](https://www.pexels.com/photo/28576622/) |
+| Pembe Oversize Tişört | [pexels.com/photo/9558761](https://www.pexels.com/photo/9558761/) |
+| Krem Örgü Kazak | [pexels.com/photo/6630834](https://www.pexels.com/photo/6630834/) |
+| Açık Mavi Jean | [pexels.com/photo/1082529](https://www.pexels.com/photo/1082529/) |
+| Koyu Mavi Jean | [pexels.com/photo/4109797](https://www.pexels.com/photo/4109797/) |
+| Beyaz Spor Ayakkabı | [pexels.com/photo/1461048](https://www.pexels.com/photo/1461048/) |
+| Kahverengi Topuklu Bot | [pexels.com/photo/26861940](https://www.pexels.com/photo/26861940/) |
+| Siyah Rugan Bot | [pexels.com/photo/27274312](https://www.pexels.com/photo/27274312/) |
+| Lacivert Kot Ceket | [pexels.com/photo/16428589](https://www.pexels.com/photo/16428589/) |
+| Siyah Deri Ceket | [pexels.com/photo/6044127](https://www.pexels.com/photo/6044127/) |
+| Bej Trençkot | [pexels.com/photo/5424917](https://www.pexels.com/photo/5424917/) |
+| Gümüş Hasır Kordon Saat | [pexels.com/photo/20118030](https://www.pexels.com/photo/20118030/) |
+| Çelik Kronograf Saat | [pexels.com/photo/18136803](https://www.pexels.com/photo/18136803/) |
+| Siyah Güneş Gözlüğü | [pexels.com/photo/31305965](https://www.pexels.com/photo/31305965/) |
+| Hasır Şapka | [pexels.com/photo/8054321](https://www.pexels.com/photo/8054321/) |
+| Taba Deri Çanta | [pexels.com/photo/1152077](https://www.pexels.com/photo/1152077/) |
 
 ## Geliştirici
 

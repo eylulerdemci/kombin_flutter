@@ -49,8 +49,8 @@ class ColorExtractor {
     for (var y = 0; y < height; y++) {
       for (var x = 0; x < width; x++) {
         final i = (y * width + x) * 4;
-        if (i + 3 >= rgba.length || rgba[i + 3] < 128)
-          continue; // saydam pikseller atlanır
+        // Saydam pikseller atlanır.
+        if (i + 3 >= rgba.length || rgba[i + 3] < 128) continue;
 
         final preset = nearestPresetColor(
           Color.fromARGB(255, rgba[i], rgba[i + 1], rgba[i + 2]),

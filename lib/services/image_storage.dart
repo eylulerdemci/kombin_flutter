@@ -1,5 +1,6 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -13,6 +14,14 @@ class ImageStorage {
   ImageStorage._();
 
   static const _folderName = 'clothing_images';
+
+  /// Uygulamayla gelen katalog görselleri veritabanında bu önekle saklanır,
+  /// örneğin "asset:k01.jpg" → assets/photos/k01.jpg
+  static const assetPrefix = 'asset:';
+  static const _assetFolder = 'assets/photos/';
+
+  static bool isAsset(String? stored) =>
+      stored != null && stored.startsWith(assetPrefix);
   static Directory? _imagesDir;
 
   /// main() içinde uygulama başlamadan önce bir kez çağrılır.
@@ -41,11 +50,23 @@ class ImageStorage {
   /// Veritabanındaki değeri ekranda gösterilecek dosyaya çevirir.
   /// Eski kayıtlardaki tam yollar da desteklenir.
   static File? resolve(String? stored) {
-    if (stored == null || stored.isEmpty) return null;
+    if (stored == null || stored.isEmpty || isAsset(stored)) return null;
     if (p.isAbsolute(stored)) return File(stored);
     final dir = _imagesDir;
     if (dir == null) return null;
     return File(p.join(dir.path, stored));
+  }
+
+  /// Kayıtlı görseli ekranda gösterilecek resim kaynağına çevirir:
+  /// katalog görseli ise uygulama içinden, değilse dosyadan okunur.
+  static ImageProvider? provider(String? stored) {
+    if (isAsset(stored)) {
+      return AssetImage(
+        '$_assetFolder${stored!.substring(assetPrefix.length)}',
+      );
+    }
+    final file = resolve(stored);
+    return file == null ? null : FileImage(file);
   }
 
   /// Kıyafet silinince fotoğrafını da diskten siler.

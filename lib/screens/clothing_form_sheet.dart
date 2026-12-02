@@ -181,13 +181,13 @@ class _ClothingFormSheetState extends State<ClothingFormSheet> {
     if (mounted) Navigator.pop(context, name);
   }
 
-  /// Ekranda gösterilecek fotoğraf: yeni seçildiyse geçici dosya,
-  /// değilse uygulamanın kalıcı klasöründeki dosya.
-  File? get _previewFile {
+  /// Ekranda gösterilecek görsel: yeni seçildiyse geçici dosya,
+  /// değilse kayıtlı fotoğraf ya da katalog görseli.
+  ImageProvider? get _previewImage {
     final path = _imagePath;
     if (path == null || path.isEmpty) return null;
-    if (path != widget.existing?.imagePath) return File(path);
-    return ImageStorage.resolve(path);
+    if (path != widget.existing?.imagePath) return FileImage(File(path));
+    return ImageStorage.provider(path);
   }
 
   @override
@@ -329,8 +329,8 @@ class _ClothingFormSheetState extends State<ClothingFormSheet> {
   }
 
   Widget _buildPhotoArea(ThemeData theme) {
-    final file = _previewFile;
-    if (file != null) {
+    final image = _previewImage;
+    if (image != null) {
       return SizedBox(
         height: 140,
         width: double.infinity,
@@ -339,13 +339,16 @@ class _ClothingFormSheetState extends State<ClothingFormSheet> {
             Positioned.fill(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.file(
-                  file,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
-                    color: Colors.grey.shade100,
-                    child: const Center(
-                      child: Icon(Icons.broken_image_outlined),
+                child: Container(
+                  color: _color.withValues(alpha: 0.12),
+                  child: Image(
+                    image: image,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => Container(
+                      color: Colors.grey.shade100,
+                      child: const Center(
+                        child: Icon(Icons.broken_image_outlined),
+                      ),
                     ),
                   ),
                 ),

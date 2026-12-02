@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'home_screen.dart';
 import 'clothes_screen.dart';
 import 'outfits_screen.dart';
+import '../theme/app_theme.dart';
 
 class MainWrapper extends StatefulWidget {
   const MainWrapper({super.key});
@@ -31,6 +32,7 @@ class _MainWrapperState extends State<MainWrapper> {
       body: IndexedStack(index: _currentIndex, children: screens),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
+          border: const Border(top: BorderSide(color: AppColors.border)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -43,8 +45,6 @@ class _MainWrapperState extends State<MainWrapper> {
           selectedIndex: _currentIndex,
           onDestinationSelected: _changeTab,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          elevation: 0,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),

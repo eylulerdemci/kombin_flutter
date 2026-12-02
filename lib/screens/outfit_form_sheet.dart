@@ -3,7 +3,8 @@ import '../data/app_data_store.dart';
 import '../models/clothing_item.dart';
 import '../models/outfit.dart';
 import '../services/outfit_suggester.dart';
-import '../widgets/clothing_chip.dart';
+import '../theme/app_theme.dart';
+import '../widgets/outfit_card.dart';
 
 /// Kombin oluşturma ve düzenleme formu.
 /// [existing] verilirse düzenleme modunda açılır.
@@ -224,7 +225,10 @@ class _OutfitFormSheetState extends State<OutfitFormSheet> {
                         ),
                       ),
                     const SizedBox(height: 16),
-                    _HarmonyIndicator(items: _selected.values.toList()),
+                    HarmonyBadge(
+                      items: _selected.values.toList(),
+                      expanded: true,
+                    ),
                     const SizedBox(height: 8),
                     ...ClothingCategory.values.map((category) {
                       final items = clothes
@@ -317,7 +321,7 @@ class _OutfitFormSheetState extends State<OutfitFormSheet> {
           )
         else
           SizedBox(
-            height: 64,
+            height: 66,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: items.length,
@@ -336,39 +340,23 @@ class _OutfitFormSheetState extends State<OutfitFormSheet> {
                   }),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    width: 150,
+                    width: 168,
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? theme.colorScheme.primaryContainer.withValues(
-                              alpha: 0.4,
-                            )
-                          : Colors.grey.shade50,
+                          ? AppColors.primarySoft
+                          : AppColors.surface,
                       border: Border.all(
                         color: isSelected
-                            ? theme.colorScheme.primary
-                            : Colors.grey.shade200,
+                            ? AppColors.primary
+                            : AppColors.border,
                         width: isSelected ? 2 : 1,
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: item.color,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.grey.shade300,
-                              width: 0.5,
-                            ),
-                          ),
-                          child: item.hasImage
-                              ? ClipOval(child: ClothingImage(item: item))
-                              : null,
-                        ),
+                        ClothingTile(item: item, size: 44),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -398,61 +386,6 @@ class _OutfitFormSheetState extends State<OutfitFormSheet> {
           ),
         const Divider(height: 24),
       ],
-    );
-  }
-}
-
-/// Seçilen parçaların renk uyumunu gösteren küçük etiket.
-class _HarmonyIndicator extends StatelessWidget {
-  final List<ClothingItem> items;
-
-  const _HarmonyIndicator({required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    if (items.length < 2) return const SizedBox.shrink();
-
-    final score = OutfitSuggester.scoreOutfit(items);
-    // Puan, parça sayısına göre ortalamaya çevrilir ki 2 ve 5 parçalı kombinler kıyaslanabilsin.
-    final pairs = items.length * (items.length - 1) / 2;
-    final average = score / pairs;
-
-    final (String label, Color color, IconData icon) = average >= 1.4
-        ? ('Renk uyumu: Çok iyi', Colors.green.shade700, Icons.check_circle)
-        : average >= 0.8
-        ? (
-            'Renk uyumu: İyi',
-            Colors.lightGreen.shade800,
-            Icons.thumb_up_alt_outlined,
-          )
-        : (
-            'Renk uyumu: Zayıf, renkler çatışıyor olabilir',
-            Colors.orange.shade800,
-            Icons.warning_amber,
-          );
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

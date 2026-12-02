@@ -2,6 +2,9 @@ import 'dart:math';
 import '../models/clothing_colors.dart';
 import '../models/clothing_item.dart';
 
+/// Kombinin renk uyumu seviyesi.
+enum HarmonyLevel { excellent, good, weak }
+
 /// Önerinin sonucu: ya bir kombin ya da neden önerilemediğini anlatan mesaj.
 class SuggestionResult {
   final Map<ClothingCategory, ClothingItem>? items;
@@ -95,5 +98,17 @@ class OutfitSuggester {
         .length;
     if (vividCount > 2) score -= 3 * (vividCount - 2);
     return score;
+  }
+
+  /// Kombinin renk uyumunu üç seviyeden birine çevirir. Puan, parça sayısına
+  /// göre ortalamaya çevrilir ki 2 ve 5 parçalı kombinler kıyaslanabilsin.
+  /// İki parçadan az ise değerlendirme yapılamaz (null).
+  static HarmonyLevel? harmonyOf(List<ClothingItem> items) {
+    if (items.length < 2) return null;
+    final pairs = items.length * (items.length - 1) / 2;
+    final average = scoreOutfit(items) / pairs;
+    if (average >= 1.4) return HarmonyLevel.excellent;
+    if (average >= 0.8) return HarmonyLevel.good;
+    return HarmonyLevel.weak;
   }
 }

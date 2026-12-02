@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../data/app_data_store.dart';
 import '../models/clothing_item.dart';
+import '../theme/app_theme.dart';
 import '../utils/text_utils.dart';
-import '../widgets/clothing_chip.dart';
+import '../widgets/clothing_image.dart';
 import 'clothing_form_sheet.dart';
 
 class ClothesScreen extends StatefulWidget {
@@ -27,8 +28,9 @@ class _ClothesScreenState extends State<ClothesScreen> {
   List<ClothingItem> _applyFilters(List<ClothingItem> clothes) {
     final query = normalizeForSearch(_query);
     return clothes.where((item) {
-      if (_selectedFilter != null && item.category != _selectedFilter)
+      if (_selectedFilter != null && item.category != _selectedFilter) {
         return false;
+      }
       if (query.isEmpty) return true;
       return normalizeForSearch(item.name).contains(query);
     }).toList();
@@ -72,10 +74,7 @@ class _ClothesScreenState extends State<ClothesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Kıyafet Dolabım 👗',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Dolabım'),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(64),
           child: Padding(
@@ -96,17 +95,7 @@ class _ClothesScreenState extends State<ClothesScreen> {
                           _query = '';
                         }),
                       ),
-                filled: true,
-                fillColor: Colors.white,
                 contentPadding: EdgeInsets.zero,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.shade200),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.shade200),
-                ),
               ),
             ),
           ),
@@ -138,9 +127,9 @@ class _ClothesScreenState extends State<ClothesScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 96),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 0.85,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 0.78,
                   ),
                   itemCount: filtered.length,
                   itemBuilder: (context, index) =>
@@ -202,21 +191,21 @@ class _ClothesScreenState extends State<ClothesScreen> {
                   ? Icons.search_off
                   : (_selectedFilter?.icon ?? Icons.inventory_2_outlined),
               size: 64,
-              color: Colors.grey.shade400,
+              color: AppColors.border,
             ),
             const SizedBox(height: 16),
-            Text(
+            const Text(
               'Kıyafet Bulunamadı',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.grey.shade700,
+                color: AppColors.text,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               message,
-              style: TextStyle(color: Colors.grey.shade500),
+              style: const TextStyle(color: AppColors.textMuted),
               textAlign: TextAlign.center,
             ),
           ],
@@ -227,12 +216,7 @@ class _ClothesScreenState extends State<ClothesScreen> {
 
   Widget _buildClothingCard(ClothingItem item) {
     return Card(
-      elevation: 0,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: Colors.grey.shade200),
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: InkWell(
         // Karta dokununca düzenleme formu açılır.
         onTap: () => ClothingFormSheet.show(context, existing: item),
@@ -242,7 +226,7 @@ class _ClothesScreenState extends State<ClothesScreen> {
             Expanded(
               child: Container(
                 width: double.infinity,
-                color: item.color.withValues(alpha: 0.08),
+                color: AppTheme.tileColorFor(item.color),
                 child: Stack(
                   children: [
                     Positioned.fill(
@@ -250,37 +234,35 @@ class _ClothesScreenState extends State<ClothesScreen> {
                         item: item,
                         iconSize: 44,
                         iconColor: item.isLightColor
-                            ? Colors.grey.shade600
+                            ? AppColors.textMuted
                             : item.color.withValues(alpha: 0.8),
                       ),
                     ),
                     Positioned(
-                      top: 12,
-                      left: 12,
-                      child: Container(
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: item.color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.grey.shade300,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: IconButton(
-                        tooltip: 'Sil',
+                      top: 2,
+                      right: 2,
+                      child: PopupMenuButton<String>(
+                        tooltip: 'Seçenekler',
                         icon: const Icon(
-                          Icons.delete_outline,
-                          size: 20,
-                          color: Colors.redAccent,
+                          Icons.more_horiz,
+                          color: AppColors.textMuted,
                         ),
-                        onPressed: () => _confirmDelete(item),
+                        onSelected: (value) {
+                          if (value == 'edit') {
+                            ClothingFormSheet.show(context, existing: item);
+                          }
+                          if (value == 'delete') _confirmDelete(item);
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 'edit', child: Text('Düzenle')),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Text(
+                              'Sil',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -288,27 +270,40 @@ class _ClothesScreenState extends State<ClothesScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     item.name,
                     style: const TextStyle(
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    item.category.displayName,
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: item.color,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.border),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        item.category.displayName,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

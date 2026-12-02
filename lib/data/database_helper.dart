@@ -12,6 +12,9 @@ import 'seed_data.dart';
 /// - outfits       : kombinler
 /// - outfit_items  : hangi kombinde hangi kıyafet var (çoka-çok ilişki)
 class DatabaseHelper {
+  /// 1: ilk sürüm, 2: kıyafet fotoğrafı, 3: görselli katalog ve hazır kombinler
+  static const _version = 3;
+
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
 
@@ -25,7 +28,7 @@ class DatabaseHelper {
     final dbPath = await getDatabasesPath();
     return openDatabase(
       join(dbPath, fileName),
-      version: 2,
+      version: _version,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
@@ -34,14 +37,20 @@ class DatabaseHelper {
 
   /// Testlerde gerçek dosya yerine bellekte geçici bir veritabanı kullanılır.
   @visibleForTesting
-  Future<void> openInMemoryForTesting() async {
+  Future<void> openInMemoryForTesting() =>
+      openAtPathForTesting(inMemoryDatabasePath);
+
+  /// Testlerde belirli bir dosyayı açar (eski sürümden güncelleme testi için).
+  @visibleForTesting
+  Future<void> openAtPathForTesting(String path) async {
     await _database?.close();
     _database = await openDatabase(
-      inMemoryDatabasePath,
-      version: 2,
+      path,
+      version: _version,
       singleInstance: false,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: _createDB,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -49,6 +58,32 @@ class DatabaseHelper {
     if (oldVersion < 2) {
       await db.execute('ALTER TABLE clothes ADD COLUMN imagePath TEXT');
     }
+    if (oldVersion < 3) {
+      await _migrateToCatalog(db);
+    }
+  }
+
+  /// Eski sürümden gelen kullanıcılar için: görselsiz eski örnek kıyafetler
+  /// katalogdaki görselli karşılıklarıyla değiştirilir, eski örnek kombinler
+  /// yenileriyle yer değiştirir. Kullanıcının kendi eklediği kayıtlara dokunulmaz.
+  Future<void> _migrateToCatalog(Database db) async {
+    await db.transaction((txn) async {
+      await _insertCatalog(txn);
+      for (final entry in legacySeedToCatalog.entries) {
+        // Kombinlerde eski kıyafetin yerine katalogdakini koy. Aynı kombinde
+        // ikisi birden varsa çakışma olmasın diye IGNORE, kalan eski satır silinir.
+        await txn.rawUpdate(
+          'UPDATE OR IGNORE outfit_items SET clothingItemId = ? WHERE clothingItemId = ?',
+          [entry.value, entry.key],
+        );
+        await txn.delete('clothes', where: 'id = ?', whereArgs: [entry.key]);
+      }
+      await txn.delete(
+        'outfits',
+        where: 'id IN (?, ?)',
+        whereArgs: ['101', '102'],
+      );
+    });
   }
 
   Future<void> _createDB(Database db, int version) async {
@@ -80,29 +115,37 @@ class DatabaseHelper {
       )
     ''');
 
-    // Örnek veriler sadece veritabanı ilk oluşturulurken eklenir.
+    // Hazır katalog sadece veritabanı ilk oluşturulurken eklenir.
     // (Eskiden dolap her boşaldığında uygulama açılışında tekrar ekleniyordu.)
-    await _insertSeedData(db);
+    await _insertCatalog(db);
   }
 
-  Future<void> _insertSeedData(Database db) async {
+  /// Katalog kıyafetlerini ve hazır kombinleri yazar. Aynı kimlikle kayıt
+  /// varsa dokunmaz (IGNORE), böylece güncellemede iki kez eklenmez.
+  Future<void> _insertCatalog(DatabaseExecutor db) async {
     final batch = db.batch();
-    for (final item in seedClothes) {
-      batch.insert('clothes', item.toMap());
+    // Liste "en yeni en üstte" sıralandığı için ters sırayla yazılır;
+    // böylece dolapta üst giyim başta, aksesuar sonda görünür.
+    for (final item in catalogClothes.reversed) {
+      batch.insert(
+        'clothes',
+        item.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
     }
-    for (final (id, name, daysAgo, itemIds) in seedOutfits) {
+    for (final (id, name, daysAgo, itemIds) in catalogOutfits) {
       batch.insert('outfits', {
         'id': id,
         'name': name,
         'createdDate': DateTime.now()
             .subtract(Duration(days: daysAgo))
             .toIso8601String(),
-      });
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
       for (final itemId in itemIds) {
         batch.insert('outfit_items', {
           'outfitId': id,
           'clothingItemId': itemId,
-        });
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
       }
     }
     await batch.commit(noResult: true);
